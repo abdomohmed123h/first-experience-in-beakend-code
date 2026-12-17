@@ -18,6 +18,8 @@ public interface TeamRepository extends JpaRepository<Team, Long> {
 
     boolean existsByProject_IdAndName(Long projectId, String name);
 
+    boolean existsByProject_IdAndNameAndIdNot(Long projectId, String name, Long teamId);
+
     @Query(
             value = """
                     select distinct team
