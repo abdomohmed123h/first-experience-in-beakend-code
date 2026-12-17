@@ -2,3 +2,4 @@
 - Repository tests (Phase 4b)
 - Phase 6: decide entity graphs per query after the DTOs exist; check statement counts in tests.
 - Check whether project.id / team.id mapping on lazy proxies triggers extra queries (Phase 6).
+- Tests for mappers, DTO validation, and custom constraints.
