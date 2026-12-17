@@ -30,7 +30,7 @@ public class SystemRoleServiceImpl implements SystemRoleService {
 
     @Override
     public PageResponse<SystemRoleResponse> listRoles(Pageable pageable, Long actingUserId) {
-        accessPolicy.requireEnabledActor(actingUserId);
+        accessPolicy.requireEnabledActor(actingUserId, "list", "system roles");
         return PageResponse.from(systemRoleRepository.findAll(pageable).map(systemRoleMapper::toResponse));
     }
 }

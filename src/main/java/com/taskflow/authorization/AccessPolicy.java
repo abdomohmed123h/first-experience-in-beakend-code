@@ -25,14 +25,14 @@ public class AccessPolicy {
         this.userSystemRoleRepository = userSystemRoleRepository;
     }
 
-    public User requireEnabledActor(Long actingUserId) {
+    public User requireEnabledActor(Long actingUserId, String action, String resource) {
         if (actingUserId == null) {
-            throw new UnauthorizedOperationException("Not allowed to act on this resource.");
+            deny(action, resource);
         }
         User actor = userRepository.findById(actingUserId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: id=" + actingUserId));
         if (!actor.isEnabled()) {
-            throw new UnauthorizedOperationException("Not allowed to act on this resource.");
+            deny(action, resource);
         }
         return actor;
     }
@@ -46,7 +46,7 @@ public class AccessPolicy {
     }
 
     public void requireSystemAdmin(Long actingUserId, String action, String resource) {
-        requireEnabledActor(actingUserId);
+        requireEnabledActor(actingUserId, action, resource);
         if (!isSystemAdmin(actingUserId)) {
             deny(action, resource);
         }
@@ -58,7 +58,7 @@ public class AccessPolicy {
             String action,
             String resource
     ) {
-        requireEnabledActor(actingUserId);
+        requireEnabledActor(actingUserId, action, resource);
         if (!Objects.equals(actingUserId, subjectUserId) && !isSystemAdmin(actingUserId)) {
             deny(action, resource);
         }
@@ -70,7 +70,7 @@ public class AccessPolicy {
             String action,
             String resource
     ) {
-        requireEnabledActor(actingUserId);
+        requireEnabledActor(actingUserId, action, resource);
         if (!Objects.equals(actingUserId, subjectUserId)) {
             deny(action, resource);
         }

@@ -83,13 +83,13 @@ public class SkillServiceImpl implements SkillService {
 
     @Override
     public SkillResponse getSkill(Long skillId, Long actingUserId) {
-        accessPolicy.requireEnabledActor(actingUserId);
+        accessPolicy.requireEnabledActor(actingUserId, "view", "skills");
         return skillMapper.toResponse(findSkill(skillId));
     }
 
     @Override
     public PageResponse<SkillResponse> listSkills(Pageable pageable, Long actingUserId) {
-        accessPolicy.requireEnabledActor(actingUserId);
+        accessPolicy.requireEnabledActor(actingUserId, "list", "skills");
         return PageResponse.from(skillRepository.findAll(pageable).map(skillMapper::toResponse));
     }
 
