@@ -6,6 +6,7 @@ import com.taskflow.project.entity.Project;
 import com.taskflow.project.enums.ProjectMemberRole;
 import com.taskflow.project.enums.ProjectStatus;
 import com.taskflow.project.repository.ProjectMemberRepository;
+import com.taskflow.task.entity.Task;
 import com.taskflow.team.entity.Team;
 import com.taskflow.team.enums.TeamMemberRole;
 import com.taskflow.team.repository.TeamMemberRepository;
@@ -70,6 +71,12 @@ public class AccessPolicy {
         return projectMemberRepository.existsByProject_IdAndUser_Id(project.getId(), userId);
     }
 
+    public boolean isProjectViewer(Long userId, Project project) {
+        return projectMemberRepository.existsByProject_IdAndUser_IdAndRole(
+                project.getId(), userId, ProjectMemberRole.VIEWER
+        );
+    }
+
     public boolean isTeamLeader(Long userId, Team team) {
         return teamMemberRepository.existsByTeam_IdAndUser_IdAndRole(
                 team.getId(), userId, TeamMemberRole.TEAM_LEADER
@@ -79,6 +86,18 @@ public class AccessPolicy {
     public void requireProjectMember(Long actingUserId, Project project, String action, String resource) {
         requireEnabledActor(actingUserId, action, resource);
         if (!isProjectMember(actingUserId, project)) {
+            deny(action, resource);
+        }
+    }
+
+    public void requireProjectContributor(
+            Long actingUserId,
+            Project project,
+            String action,
+            String resource
+    ) {
+        requireProjectMember(actingUserId, project, action, resource);
+        if (isProjectViewer(actingUserId, project)) {
             deny(action, resource);
         }
     }
@@ -108,6 +127,21 @@ public class AccessPolicy {
                 && !isTeamLeader(actingUserId, team)) {
             deny(action, resource);
         }
+    }
+
+    public boolean requireTaskStatusActor(Long actingUserId, Task task, String action) {
+        requireEnabledActor(actingUserId, action, "task");
+        if (isProjectManager(actingUserId, task.getProject())
+                || isTeamLeader(actingUserId, task.getTeam())) {
+            return true;
+        }
+        if (Objects.equals(actingUserId, task.getAssignedUser() == null
+                ? null
+                : task.getAssignedUser().getId())) {
+            return false;
+        }
+        deny(action, "task");
+        return false;
     }
 
     public User requireProjectCreator(Long actingUserId, String action, String resource) {
