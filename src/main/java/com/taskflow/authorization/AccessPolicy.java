@@ -1,6 +1,5 @@
 package com.taskflow.authorization;
 
-import com.taskflow.common.exception.ResourceNotFoundException;
 import com.taskflow.common.exception.UnauthorizedOperationException;
 import com.taskflow.user.entity.User;
 import com.taskflow.user.repository.UserRepository;
@@ -30,7 +29,9 @@ public class AccessPolicy {
             deny(action, resource);
         }
         User actor = userRepository.findById(actingUserId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found: id=" + actingUserId));
+                .orElseThrow(() -> new UnauthorizedOperationException(
+                        "Not allowed to " + action + " on " + resource + "."
+                ));
         if (!actor.isEnabled()) {
             deny(action, resource);
         }
