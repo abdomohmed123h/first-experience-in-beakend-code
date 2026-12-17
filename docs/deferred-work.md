@@ -3,3 +3,4 @@
 - Phase 6: decide entity graphs per query after the DTOs exist; check statement counts in tests.
 - Check whether project.id / team.id mapping on lazy proxies triggers extra queries (Phase 6).
 - Tests for mappers, DTO validation, and custom constraints.
+- Phase 7: map DataIntegrityViolationException by constraint name to 409 (for example uk_users_email); set a maximum page size (for example 100).
