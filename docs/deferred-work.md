@@ -1,0 +1,2 @@
+- mvn clean test not yet verified on the user's machine (Docker)
+- Repository tests (Phase 4b)
