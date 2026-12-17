@@ -6,6 +6,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.Collection;
+
 public interface TaskRepository extends JpaRepository<Task, Long> {
 
     Page<Task> findAllByProject_IdAndStatus(Long projectId, TaskStatus status, Pageable pageable);
@@ -17,4 +19,8 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
     boolean existsByTeam_Id(Long teamId);
 
     boolean existsByTeam_IdAndAssignedUser_Id(Long teamId, Long userId);
+
+    boolean existsByProject_IdAndAssignedUser_Id(Long projectId, Long userId);
+
+    boolean existsByProject_IdAndStatusIn(Long projectId, Collection<TaskStatus> statuses);
 }
