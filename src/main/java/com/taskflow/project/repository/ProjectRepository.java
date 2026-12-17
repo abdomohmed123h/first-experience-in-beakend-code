@@ -23,5 +23,5 @@ public interface ProjectRepository extends JpaRepository<Project, Long> {
                     where projectMember.user.id = :userId
                     """
     )
-    Page<Project> findAllByUser_Id(@Param("userId") Long userId, Pageable pageable);
+    Page<Project> findAllByMemberUserId(@Param("userId") Long userId, Pageable pageable);
 }

@@ -30,7 +30,7 @@ public interface TeamRepository extends JpaRepository<Team, Long> {
                       and teamMember.role = :role
                     """
     )
-    Page<Team> findAllByUser_IdAndRole(
+    Page<Team> findAllByMemberUserIdAndMemberRole(
             @Param("userId") Long userId,
             @Param("role") TeamMemberRole role,
             Pageable pageable
