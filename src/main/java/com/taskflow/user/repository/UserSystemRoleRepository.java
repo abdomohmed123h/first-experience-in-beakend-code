@@ -13,7 +13,11 @@ public interface UserSystemRoleRepository extends JpaRepository<UserSystemRole, 
 
     boolean existsByUser_IdAndRole_Id(Long userId, Long roleId);
 
+    boolean existsByUser_IdAndRole_Name(Long userId, String roleName);
+
     boolean existsByRole_Id(Long roleId);
+
+    long countByRole_NameAndUser_EnabledTrue(String roleName);
 
     @EntityGraph(attributePaths = "role")
     List<UserSystemRole> findAllByUser_Id(Long userId);
