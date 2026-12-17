@@ -4,6 +4,7 @@ import com.taskflow.authorization.AccessPolicy;
 import com.taskflow.common.exception.DuplicateResourceException;
 import com.taskflow.common.exception.ResourceNotFoundException;
 import com.taskflow.common.response.PageResponse;
+import com.taskflow.common.util.VersionChecker;
 import com.taskflow.skill.dto.request.CreateSkillRequest;
 import com.taskflow.skill.dto.request.SetUserSkillRequest;
 import com.taskflow.skill.dto.request.UpdateSkillRequest;
@@ -19,7 +20,6 @@ import com.taskflow.skill.service.SkillService;
 import com.taskflow.user.entity.User;
 import com.taskflow.user.repository.UserRepository;
 import org.springframework.data.domain.Pageable;
-import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -68,7 +68,7 @@ public class SkillServiceImpl implements SkillService {
     public SkillResponse updateSkill(Long skillId, UpdateSkillRequest request, Long actingUserId) {
         accessPolicy.requireSystemAdmin(actingUserId, "update", "skills");
         Skill skill = findSkill(skillId);
-        checkVersion(skillId, request.version(), skill.getVersion());
+        VersionChecker.check(Skill.class, skillId, request.version(), skill.getVersion());
 
         skillRepository.findByName(request.name())
                 .filter(existing -> !Objects.equals(existing.getId(), skill.getId()))
@@ -148,9 +148,4 @@ public class SkillServiceImpl implements SkillService {
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: id=" + userId));
     }
 
-    private static void checkVersion(Long skillId, Long requestedVersion, Long currentVersion) {
-        if (!Objects.equals(requestedVersion, currentVersion)) {
-            throw new ObjectOptimisticLockingFailureException(Skill.class, skillId);
-        }
-    }
 }

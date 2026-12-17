@@ -1,6 +1,7 @@
 package com.taskflow.user.entity;
 
 import com.taskflow.common.persistence.AuditedEntity;
+import com.taskflow.common.util.EmailNormalizer;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -11,7 +12,6 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-import java.util.Locale;
 import java.util.Objects;
 
 @Entity
@@ -37,7 +37,7 @@ public class User extends AuditedEntity {
     private boolean enabled = true;
 
     public User(String email, String passwordHash, String displayName) {
-        this.email = normalizeEmail(email);
+        this.email = EmailNormalizer.normalize(email);
         this.passwordHash = Objects.requireNonNull(passwordHash, "passwordHash must not be null");
         this.displayName = Objects.requireNonNull(displayName, "displayName must not be null");
     }
@@ -51,7 +51,7 @@ public class User extends AuditedEntity {
     }
 
     public void changeEmail(String email) {
-        this.email = normalizeEmail(email);
+        this.email = EmailNormalizer.normalize(email);
     }
 
     public void changePasswordHash(String passwordHash) {
@@ -62,9 +62,4 @@ public class User extends AuditedEntity {
         this.displayName = Objects.requireNonNull(displayName, "displayName must not be null");
     }
 
-    private static String normalizeEmail(String email) {
-        return Objects.requireNonNull(email, "email must not be null")
-                .trim()
-                .toLowerCase(Locale.ROOT);
-    }
 }

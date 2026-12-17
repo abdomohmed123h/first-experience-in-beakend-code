@@ -5,6 +5,8 @@ import com.taskflow.common.exception.BusinessRuleException;
 import com.taskflow.common.exception.DuplicateResourceException;
 import com.taskflow.common.exception.ResourceNotFoundException;
 import com.taskflow.common.response.PageResponse;
+import com.taskflow.common.util.EmailNormalizer;
+import com.taskflow.common.util.VersionChecker;
 import com.taskflow.role.repository.SystemRoleRepository;
 import com.taskflow.user.dto.request.CreateUserRequest;
 import com.taskflow.user.dto.request.UpdateUserProfileRequest;
@@ -15,12 +17,10 @@ import com.taskflow.user.repository.UserRepository;
 import com.taskflow.user.repository.UserSystemRoleRepository;
 import com.taskflow.user.service.UserService;
 import org.springframework.data.domain.Pageable;
-import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Locale;
 import java.util.Objects;
 
 @Service
@@ -56,7 +56,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public UserResponse createUser(CreateUserRequest request, Long actingUserId) {
         accessPolicy.requireSystemAdmin(actingUserId, "create", "users");
-        String normalizedEmail = normalizeEmail(request.email());
+        String normalizedEmail = EmailNormalizer.normalize(request.email());
         if (userRepository.existsByEmail(normalizedEmail)) {
             throw new DuplicateResourceException("User already exists.");
         }
@@ -90,9 +90,9 @@ public class UserServiceImpl implements UserService {
     ) {
         accessPolicy.requireSelfOrSystemAdmin(actingUserId, userId, "update", "user");
         User user = findUser(userId);
-        checkVersion(User.class, userId, request.version(), user.getVersion());
+        VersionChecker.check(User.class, userId, request.version(), user.getVersion());
 
-        String normalizedEmail = normalizeEmail(request.email());
+        String normalizedEmail = EmailNormalizer.normalize(request.email());
         userRepository.findByEmail(normalizedEmail)
                 .filter(existing -> !Objects.equals(existing.getId(), user.getId()))
                 .ifPresent(existing -> {
@@ -144,20 +144,4 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: id=" + userId));
     }
 
-    private static void checkVersion(
-            Class<?> entityType,
-            Long id,
-            Long requestedVersion,
-            Long currentVersion
-    ) {
-        if (!Objects.equals(requestedVersion, currentVersion)) {
-            throw new ObjectOptimisticLockingFailureException(entityType, id);
-        }
-    }
-
-    private static String normalizeEmail(String email) {
-        return Objects.requireNonNull(email, "email must not be null")
-                .trim()
-                .toLowerCase(Locale.ROOT);
-    }
 }
