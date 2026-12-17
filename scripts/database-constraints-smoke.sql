@@ -135,8 +135,8 @@ BEGIN
     EXCEPTION
         WHEN unique_violation THEN
             GET STACKED DIAGNOSTICS actual_constraint = CONSTRAINT_NAME;
-            IF actual_constraint <> 'idx_team_members_team_id_team_leader' THEN
-                RAISE EXCEPTION 'Expected idx_team_members_team_id_team_leader, received %', actual_constraint;
+            IF actual_constraint <> 'uk_team_members_one_leader_per_team' THEN
+                RAISE EXCEPTION 'Expected uk_team_members_one_leader_per_team, received %', actual_constraint;
             END IF;
             RAISE NOTICE 'PASS: second team leader rejected by %', actual_constraint;
     END;

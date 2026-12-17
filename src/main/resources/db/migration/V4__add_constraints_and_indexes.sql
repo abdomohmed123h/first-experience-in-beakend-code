@@ -94,7 +94,7 @@ ALTER TABLE team_members
         REFERENCES project_members (project_id, user_id)
         ON DELETE RESTRICT;
 
-CREATE UNIQUE INDEX idx_team_members_team_id_team_leader
+CREATE UNIQUE INDEX uk_team_members_one_leader_per_team
     ON team_members (team_id)
     WHERE role = 'TEAM_LEADER';
 
