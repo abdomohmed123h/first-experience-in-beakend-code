@@ -12,6 +12,10 @@ import lombok.NoArgsConstructor;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 
+/**
+ * Base for entities with creation and update timestamps and optimistic locking.
+ * Services compare entity IDs with {@code getId()}, not entities with {@code equals()}.
+ */
 @MappedSuperclass
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
