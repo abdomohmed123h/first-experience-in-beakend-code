@@ -110,11 +110,12 @@ public class AccessPolicy {
         }
     }
 
-    public void requireProjectCreator(Long actingUserId, String action, String resource) {
-        requireEnabledActor(actingUserId, action, resource);
+    public User requireProjectCreator(Long actingUserId, String action, String resource) {
+        User actor = requireEnabledActor(actingUserId, action, resource);
         if (!isSystemAdmin(actingUserId) && !hasSystemRole(actingUserId, "PROJECT_CREATOR")) {
             deny(action, resource);
         }
+        return actor;
     }
 
     public void requireProjectNotTerminal(Project project, String action) {
