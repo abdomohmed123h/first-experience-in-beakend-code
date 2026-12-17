@@ -1,0 +1,38 @@
+package com.taskflow.team.repository;
+
+import com.taskflow.team.entity.Team;
+import com.taskflow.team.enums.TeamMemberRole;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface TeamRepository extends JpaRepository<Team, Long> {
+
+    Page<Team> findAllByProject_Id(Long projectId, Pageable pageable);
+
+    boolean existsByProject_IdAndName(Long projectId, String name);
+
+    @Query(
+            value = """
+                    select distinct team
+                    from Team team
+                    join TeamMember teamMember on teamMember.team = team
+                    where teamMember.user.id = :userId
+                      and teamMember.role = :role
+                    """,
+            countQuery = """
+                    select count(distinct team)
+                    from Team team
+                    join TeamMember teamMember on teamMember.team = team
+                    where teamMember.user.id = :userId
+                      and teamMember.role = :role
+                    """
+    )
+    Page<Team> findAllByUser_IdAndRole(
+            @Param("userId") Long userId,
+            @Param("role") TeamMemberRole role,
+            Pageable pageable
+    );
+}
