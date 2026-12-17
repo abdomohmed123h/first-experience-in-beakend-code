@@ -8,11 +8,11 @@
         <version>4.2.0</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
-    <groupId>com.example</groupId>
-    <artifactId>Taskflow2</artifactId>
+    <groupId>com.taskflow</groupId>
+    <artifactId>taskflow</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>Taskflow2</name>
-    <description>Taskflow2</description>
+    <name>taskflow</name>
+    <description>taskflow</description>
     <url/>
     <licenses>
         <license/>
@@ -27,7 +27,7 @@
         <url/>
     </scm>
     <properties>
-        <java.version>17</java.version>
+        <java.version>21</java.version>
     </properties>
     <dependencies>
         <dependency>
