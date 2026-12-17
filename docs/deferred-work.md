@@ -1,3 +1,4 @@
 - mvn clean test not yet verified on the user's machine (Docker)
 - Repository tests (Phase 4b)
 - Phase 6: decide entity graphs per query after the DTOs exist; check statement counts in tests.
+- Check whether project.id / team.id mapping on lazy proxies triggers extra queries (Phase 6).
