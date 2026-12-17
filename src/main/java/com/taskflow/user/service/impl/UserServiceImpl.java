@@ -5,7 +5,6 @@ import com.taskflow.common.exception.BusinessRuleException;
 import com.taskflow.common.exception.DuplicateResourceException;
 import com.taskflow.common.exception.ResourceNotFoundException;
 import com.taskflow.common.response.PageResponse;
-import com.taskflow.role.entity.SystemRole;
 import com.taskflow.role.repository.SystemRoleRepository;
 import com.taskflow.user.dto.request.CreateUserRequest;
 import com.taskflow.user.dto.request.UpdateUserProfileRequest;
@@ -14,6 +13,7 @@ import com.taskflow.user.entity.User;
 import com.taskflow.user.mapper.UserMapper;
 import com.taskflow.user.repository.UserRepository;
 import com.taskflow.user.repository.UserSystemRoleRepository;
+import com.taskflow.user.service.UserService;
 import org.springframework.data.domain.Pageable;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -25,7 +25,7 @@ import java.util.Objects;
 
 @Service
 @Transactional(readOnly = true)
-public class UserServiceImpl implements com.taskflow.user.service.UserService {
+public class UserServiceImpl implements UserService {
 
     private static final String SYSTEM_ADMIN = "SYSTEM_ADMIN";
 
@@ -132,8 +132,8 @@ public class UserServiceImpl implements com.taskflow.user.service.UserService {
         }
     }
 
-    private SystemRole lockSystemAdminRole() {
-        return systemRoleRepository.findByNameForUpdate(SYSTEM_ADMIN)
+    private void lockSystemAdminRole() {
+        systemRoleRepository.findByNameForUpdate(SYSTEM_ADMIN)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "System role not found: name=" + SYSTEM_ADMIN
                 ));

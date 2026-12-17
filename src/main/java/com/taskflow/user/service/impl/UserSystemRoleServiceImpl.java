@@ -12,6 +12,7 @@ import com.taskflow.user.entity.UserSystemRole;
 import com.taskflow.user.mapper.UserSystemRoleMapper;
 import com.taskflow.user.repository.UserRepository;
 import com.taskflow.user.repository.UserSystemRoleRepository;
+import com.taskflow.user.service.UserSystemRoleService;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,7 +21,7 @@ import java.util.List;
 
 @Service
 @Transactional(readOnly = true)
-public class UserSystemRoleServiceImpl implements com.taskflow.user.service.UserSystemRoleService {
+public class UserSystemRoleServiceImpl implements UserSystemRoleService {
 
     private static final String SYSTEM_ADMIN = "SYSTEM_ADMIN";
 

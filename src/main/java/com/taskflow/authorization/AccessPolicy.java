@@ -38,7 +38,11 @@ public class AccessPolicy {
     }
 
     public boolean isSystemAdmin(Long userId) {
-        return userSystemRoleRepository.existsByUser_IdAndRole_Name(userId, SYSTEM_ADMIN);
+        return hasSystemRole(userId, SYSTEM_ADMIN);
+    }
+
+    public boolean hasSystemRole(Long userId, String roleName) {
+        return userSystemRoleRepository.existsByUser_IdAndRole_Name(userId, roleName);
     }
 
     public void requireSystemAdmin(Long actingUserId, String action, String resource) {
@@ -56,6 +60,18 @@ public class AccessPolicy {
     ) {
         requireEnabledActor(actingUserId);
         if (!Objects.equals(actingUserId, subjectUserId) && !isSystemAdmin(actingUserId)) {
+            deny(action, resource);
+        }
+    }
+
+    public void requireSelf(
+            Long actingUserId,
+            Long subjectUserId,
+            String action,
+            String resource
+    ) {
+        requireEnabledActor(actingUserId);
+        if (!Objects.equals(actingUserId, subjectUserId)) {
             deny(action, resource);
         }
     }

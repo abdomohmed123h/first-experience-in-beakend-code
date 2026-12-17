@@ -5,13 +5,14 @@ import com.taskflow.common.response.PageResponse;
 import com.taskflow.role.dto.response.SystemRoleResponse;
 import com.taskflow.role.mapper.SystemRoleMapper;
 import com.taskflow.role.repository.SystemRoleRepository;
+import com.taskflow.role.service.SystemRoleService;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional(readOnly = true)
-public class SystemRoleServiceImpl implements com.taskflow.role.service.SystemRoleService {
+public class SystemRoleServiceImpl implements SystemRoleService {
 
     private final SystemRoleRepository systemRoleRepository;
     private final SystemRoleMapper systemRoleMapper;
