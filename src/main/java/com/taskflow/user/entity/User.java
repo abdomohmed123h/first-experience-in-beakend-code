@@ -1,34 +1,29 @@
 package com.taskflow.user.entity;
 
+import com.taskflow.common.persistence.AuditedEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
-import jakarta.persistence.Version;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
+import java.util.Objects;
 
 @Entity
 @Table(name = "users")
 @Getter
-@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class User {
+public class User extends AuditedEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 254)
+    @Column(nullable = false, length = 254)
     private String email;
 
     @Column(name = "password_hash", nullable = false, length = 255)
@@ -40,25 +35,29 @@ public class User {
     @Column(nullable = false)
     private boolean enabled = true;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private OffsetDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false)
-    private OffsetDateTime updatedAt;
-
-    @Version
-    @Column(nullable = false)
-    private Long version;
-
-    @PrePersist
-    private void initializeTimestamps() {
-        OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
-        createdAt = now;
-        updatedAt = now;
+    public User(String email, String passwordHash, String displayName) {
+        this.email = Objects.requireNonNull(email, "email must not be null");
+        this.passwordHash = Objects.requireNonNull(passwordHash, "passwordHash must not be null");
+        this.displayName = Objects.requireNonNull(displayName, "displayName must not be null");
     }
 
-    @PreUpdate
-    private void updateTimestamp() {
-        updatedAt = OffsetDateTime.now(ZoneOffset.UTC);
+    public void disable() {
+        enabled = false;
+    }
+
+    public void enable() {
+        enabled = true;
+    }
+
+    public void changeEmail(String email) {
+        this.email = Objects.requireNonNull(email, "email must not be null");
+    }
+
+    public void changePasswordHash(String passwordHash) {
+        this.passwordHash = Objects.requireNonNull(passwordHash, "passwordHash must not be null");
+    }
+
+    public void changeDisplayName(String displayName) {
+        this.displayName = Objects.requireNonNull(displayName, "displayName must not be null");
     }
 }

@@ -1,5 +1,6 @@
 package com.taskflow.project.entity;
 
+import com.taskflow.common.persistence.AuditedEntity;
 import com.taskflow.project.enums.ProjectStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -8,25 +9,19 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
-import jakarta.persistence.Version;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import java.time.LocalDate;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
+import java.util.Objects;
 
 @Entity
 @Table(name = "projects")
 @Getter
-@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Project {
+public class Project extends AuditedEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -48,25 +43,42 @@ public class Project {
     @Column(name = "deadline")
     private LocalDate deadline;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private OffsetDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false)
-    private OffsetDateTime updatedAt;
-
-    @Version
-    @Column(nullable = false)
-    private Long version;
-
-    @PrePersist
-    private void initializeTimestamps() {
-        OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
-        createdAt = now;
-        updatedAt = now;
+    public Project(
+            String name,
+            String description,
+            ProjectStatus status,
+            LocalDate plannedStartDate,
+            LocalDate deadline
+    ) {
+        this.name = Objects.requireNonNull(name, "name must not be null");
+        this.description = description;
+        this.status = Objects.requireNonNull(status, "status must not be null");
+        validateSchedule(plannedStartDate, deadline);
+        this.plannedStartDate = plannedStartDate;
+        this.deadline = deadline;
     }
 
-    @PreUpdate
-    private void updateTimestamp() {
-        updatedAt = OffsetDateTime.now(ZoneOffset.UTC);
+    public void rename(String name) {
+        this.name = Objects.requireNonNull(name, "name must not be null");
+    }
+
+    public void changeDescription(String description) {
+        this.description = description;
+    }
+
+    public void changeStatus(ProjectStatus status) {
+        this.status = Objects.requireNonNull(status, "status must not be null");
+    }
+
+    public void reschedule(LocalDate plannedStartDate, LocalDate deadline) {
+        validateSchedule(plannedStartDate, deadline);
+        this.plannedStartDate = plannedStartDate;
+        this.deadline = deadline;
+    }
+
+    private static void validateSchedule(LocalDate plannedStartDate, LocalDate deadline) {
+        if (plannedStartDate != null && deadline != null && deadline.isBefore(plannedStartDate)) {
+            throw new IllegalArgumentException("deadline must not be before plannedStartDate");
+        }
     }
 }

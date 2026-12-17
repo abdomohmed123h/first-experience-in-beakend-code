@@ -9,12 +9,12 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
+
+import java.util.Objects;
 
 @Entity
 @Table(name = "system_roles")
 @Getter
-@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class SystemRole {
 
@@ -22,9 +22,22 @@ public class SystemRole {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 50)
+    @Column(nullable = false, length = 50)
     private String name;
 
     @Column(length = 255)
     private String description;
+
+    public SystemRole(String name, String description) {
+        this.name = Objects.requireNonNull(name, "name must not be null");
+        this.description = description;
+    }
+
+    public void rename(String name) {
+        this.name = Objects.requireNonNull(name, "name must not be null");
+    }
+
+    public void changeDescription(String description) {
+        this.description = description;
+    }
 }

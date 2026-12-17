@@ -1,5 +1,6 @@
 package com.taskflow.project.entity;
 
+import com.taskflow.common.persistence.CreatedAtEntity;
 import com.taskflow.project.enums.ProjectMemberRole;
 import com.taskflow.user.entity.User;
 import jakarta.persistence.Column;
@@ -12,29 +13,18 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
+import java.util.Objects;
 
 @Entity
-@Table(
-        name = "project_members",
-        uniqueConstraints = @UniqueConstraint(
-                name = "uk_project_members_project_user",
-                columnNames = {"project_id", "user_id"}
-        )
-)
+@Table(name = "project_members")
 @Getter
-@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class ProjectMember {
+public class ProjectMember extends CreatedAtEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -52,11 +42,13 @@ public class ProjectMember {
     @Column(nullable = false, length = 30)
     private ProjectMemberRole role;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private OffsetDateTime createdAt;
+    public ProjectMember(Project project, User user, ProjectMemberRole role) {
+        this.project = Objects.requireNonNull(project, "project must not be null");
+        this.user = Objects.requireNonNull(user, "user must not be null");
+        this.role = Objects.requireNonNull(role, "role must not be null");
+    }
 
-    @PrePersist
-    private void initializeCreatedAt() {
-        createdAt = OffsetDateTime.now(ZoneOffset.UTC);
+    public void changeRole(ProjectMemberRole role) {
+        this.role = Objects.requireNonNull(role, "role must not be null");
     }
 }
