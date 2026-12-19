@@ -1,6 +1,6 @@
 - mvn clean test not yet verified on the user's machine (Docker)
 - Repository tests (Phase 4b)
-- Phase 6: decide entity graphs per query after the DTOs exist; check statement counts in tests.
+- Phase 6: verify statement counts for response entity graphs in tests.
 - Check whether project.id / team.id mapping on lazy proxies triggers extra queries (Phase 6).
 - Tests for mappers, DTO validation, and custom constraints.
-- Phase 8: configure the authenticated principal name as the normalized user email for AuthenticatedActorResolver.
+- Phase 8: select an identity provider and move from HTTP Basic to OAuth2 Resource Server when token issuer/JWKS details are available.

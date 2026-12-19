@@ -93,12 +93,12 @@ public class TaskServiceImpl implements TaskService {
         accessPolicy.requireEnabledActor(actingUserId, "create", "tasks");
         Project project = findProject(projectId);
         Team team = findTeam(teamId);
-        if (!projectId.equals(team.getProject().getId())) {
-            throw new BusinessRuleException("Team does not belong to the requested project.");
-        }
         accessPolicy.requireProjectManagerOrTeamLeader(
                 actingUserId, team, "create", "tasks"
         );
+        if (!projectId.equals(team.getProject().getId())) {
+            throw new BusinessRuleException("Team does not belong to the requested project.");
+        }
         accessPolicy.requireProjectOpenForWork(project, "create task");
         if (team.getStatus() != TeamStatus.ACTIVE) {
             throw new BusinessRuleException("Cannot create task: team is not ACTIVE.");

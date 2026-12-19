@@ -4,7 +4,7 @@
 
 - **AC-1:** Self-registration is not allowed.
 - **AC-2:** Only a SYSTEM_ADMIN can create users.
-- **AC-3:** The first SYSTEM_ADMIN is created at startup from environment variables in Phase 8. TODO.
+- **AC-3:** The first SYSTEM_ADMIN is created at startup from environment variables.
 - **AC-4:** SYSTEM_ADMIN can administer users, system-role assignments, and the skill catalog.
 - **AC-5:** SYSTEM_ADMIN may create projects.
 - **AC-6:** SYSTEM_ADMIN has no automatic access to project, team, or task data.
